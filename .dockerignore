@@ -1,0 +1,12 @@
+.venv
+venv
+__pycache__
+*.pyc
+*.db
+*.db-*
+.env
+.env.*
+.git
+.github
+tests
+docs

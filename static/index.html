@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseWatch · API Monitoring</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/" class="brand"><span class="mark">⌁</span> PulseWatch</a><div class="header-actions"><a href="/docs" target="_blank" rel="noopener">API docs ↗</a><button id="accountButton" class="secondary" hidden>Account</button><button id="logout" class="secondary" hidden>Sign out</button></div></header>
+<main>
+<section id="authView" class="auth-view">
+<div class="auth-intro"><p class="tag">API MONITORING</p><h1>Know when your APIs go down.</h1><p>Track service availability, inspect response times, and get notified about outages before they become bigger problems.</p><div class="feature-list"><span><b>✓</b> Scheduled health checks</span><span><b>✓</b> Response-time analytics</span><span><b>✓</b> Outage and recovery alerts</span></div></div>
+<div class="panel auth-card"><h2 id="authTitle">Welcome back</h2><p id="authCaption" class="muted">Sign in to your monitoring dashboard.</p><form id="authForm">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label><label>Password<input name="password" type="password" minlength="8" maxlength="128" required autocomplete="current-password" placeholder="At least 8 characters"></label><label id="inviteLabel" hidden>Registration key<input name="registration_key" type="password" maxlength="256"></label><p id="authError" class="error" role="alert"></p><button id="authSubmit" type="submit" class="wide">Sign in</button></form><p id="authSwitchRow" class="switch muted">New here? <button class="link" id="authSwitch">Create account</button></p></div>
+</section>
+<section id="dashboard" hidden>
+<div class="intro"><div><h1>Monitor overview</h1><p class="muted">Track availability and response times for your endpoints.</p></div><button id="addButton">+ Add monitor</button></div>
+<div class="stats"><div class="stat"><p>Total monitors</p><strong id="total">—</strong></div><div class="stat"><p>Operational</p><strong id="up" class="green">—</strong></div><div class="stat"><p>Offline</p><strong id="down" class="red">—</strong></div><div class="stat"><p>Avg. uptime</p><strong id="uptime">—</strong></div></div>
+<div id="verifyBanner" class="notice" hidden><div><strong>Email alerts aren't active yet.</strong><p id="verifyMessage" class="small muted"></p></div><button id="verifyButton" class="secondary">Email settings</button></div>
+<div class="workspace"><section class="panel"><div class="panel-heading"><h2>Endpoints</h2><span id="refresh" class="muted small"></span></div><div id="monitors"></div></section>
+<section class="panel"><div class="panel-heading"><h2>Alert activity</h2><span class="muted small">Latest events</span></div><div id="alerts"></div></section></div>
+<p class="footnote">Uptime is calculated from up to 500 retained checks per monitor. Timelines show the latest 48 checks; latency measures time to HTTP response headers.</p>
+</section>
+<div id="feedback" role="status" aria-live="polite"></div>
+</main>
+<dialog id="monitorDialog"><form id="monitorForm"><div class="dialog-heading"><h2 id="monitorTitle">Add monitor</h2><button type="button" class="secondary close" data-close="monitorDialog">Close</button></div><label>Name<input name="name" required maxlength="80" placeholder="Production API"></label><label>Endpoint URL<input name="url" required type="url" maxlength="2048" placeholder="https://example.com"></label><label>Check interval (seconds)<input name="interval_seconds" type="number" required min="60" max="3600" value="60" step="1"></label><label class="check"><input name="alerts_enabled" type="checkbox" checked> Send outage and recovery emails</label><p id="allowedHosts" class="small muted"></p><p class="error" id="monitorError" role="alert"></p><button type="submit" class="wide" id="monitorSubmit">Create monitor</button></form></dialog>
+<dialog id="chartDialog" class="chart-dialog"><div class="dialog-heading"><div><h2 id="chartTitle">Response time</h2><p id="chartSubtitle" class="muted small"></p></div><button class="secondary close" data-close="chartDialog">Close</button></div><div id="chartStats" class="chart-stats"></div><div id="chart"></div><p class="small muted">Each point is one check, ordered oldest to newest. Failed checks are shown in red.</p></dialog>
+<dialog id="accountDialog"><div class="dialog-heading"><h2>Email settings</h2><button class="secondary close" data-close="accountDialog">Close</button></div><p id="accountEmail"></p><p id="emailStatus" class="muted"></p><div id="verificationControls"><button id="sendCode" class="secondary wide">Send verification email</button><form id="verifyForm"><label>Verification code<input name="token" required autocomplete="off" maxlength="128" placeholder="Paste code from email"></label><button class="wide" type="submit">Verify email</button></form></div><p id="accountFeedback" class="small" role="status"></p></dialog>
+<script src="/app.js" defer></script>
+</body></html>
