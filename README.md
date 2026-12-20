@@ -1,6 +1,20 @@
-# PulseWatch — API Monitoring & Uptime Tracker
+# PulseWatch
 
-PulseWatch is a lightweight full-stack monitoring tool for developers. Add approved public endpoints, inspect latency and uptime, and receive email notifications when services fail or recover.
+**API Monitoring & Uptime Tracker**
+
+PulseWatch is a self-hosted monitoring platform for public HTTP APIs. It performs scheduled health checks, tracks uptime and response latency, and sends email notifications when endpoints fail or recover.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| Scheduling | AsyncIO |
+| Notifications | SMTP over TLS |
+| Testing | unittest, FastAPI TestClient |
+| Deployment | Docker, GitHub Actions CI |
 
 ## Features
 
@@ -29,7 +43,7 @@ One server process serves the dashboard and REST API, schedules periodic checks 
 ### Project structure
 
 ```text
-pulsewatch-v2/
+pulsewatch/
 ├── main.py              REST API, database, scheduling, alert queue
 ├── auth.py              password hashing and session tokens
 ├── monitor.py           HTTP checks and URL restrictions
@@ -39,12 +53,16 @@ pulsewatch-v2/
 ├── .github/workflows/   CI workflow
 ├── Dockerfile
 ├── .env.example
-└── requirements.txt
+├── requirements.txt
+├── requirements-dev.txt
+└── DEPLOYMENT.md
 ```
 
-## Run on Windows (CMD)
+## Getting started
 
-Stop any old PulseWatch server using Ctrl+C. Extract v2 into a **separate folder**, then open that folder in VS Code and use Command Prompt.
+Use Python 3.12 or a compatible version and run the commands from the repository root.
+
+### Windows (Command Prompt)
 
 ```cmd
 python -m venv .venv
@@ -53,9 +71,21 @@ python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
 
-Visit http://127.0.0.1:8000. Create an account using your email and a password of at least eight characters. This version starts with a separate database named pulsewatch_v2.db. Existing v1 data is not imported or overwritten.
+### Linux or macOS
 
-## Try it
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload
+```
+
+- Dashboard: http://127.0.0.1:8000
+- Interactive API documentation: http://127.0.0.1:8000/docs
+
+Create an account with an email address and a password containing at least eight characters. The SQLite database is initialized automatically.
+
+## Usage
 
 1. Add **JSONPlaceholder API** with URL `https://jsonplaceholder.typicode.com/posts/1`, interval 60 seconds.
 2. Add **Failure Test** with URL `https://httpbin.org/status/503`.
@@ -67,11 +97,11 @@ Visit http://127.0.0.1:8000. Create an account using your email and a password o
 
 Network availability and real API responses may vary; HTTP 2xx is successful, and non-2xx or network failures count as downtime.
 
-## Enable real email delivery
+## Email notifications
 
 Configure an SMTP provider account that allows SMTP submission using TLS. Obtain the SMTP hostname, port, credentials (often a provider-specific app password), and a permitted sender address. Use a dedicated sender account for this project; don't share or commit credentials.
 
-In the same Windows CMD window, stop the server and set:
+For example, configure these environment variables in Windows Command Prompt before starting the server:
 
 ```cmd
 set "SMTP_HOST=YOUR_SMTP_HOST"
@@ -126,7 +156,7 @@ The Swagger documentation is at /docs. Authenticated write requests include the 
 | DELETE | /api/monitors/{id} | Delete monitor |
 | GET | /api/alerts | User's alert events |
 
-## Test
+## Automated tests
 
 ```cmd
 python -m pip install -r requirements-dev.txt
@@ -136,24 +166,15 @@ node --check static/app.js
 
 The ten backend tests cover registration/login/logout, hashed passwords, request protection, private monitor ownership, CRUD, status transitions, email verification, SMTP retries, scheduling, metrics and URL restrictions. External API and SMTP outcomes in tests are mocked. Node is optional for local use; CI uses it for JavaScript syntax checks.
 
-## Push to GitHub
+## Deployment
 
-Create a new empty GitHub repository called pulsewatch. From the extracted v2 project root:
+PulseWatch includes a Dockerfile and a deployment guide. Run a single always-on instance with persistent storage and HTTPS, configure the production environment variables, and set the health-check path to `/api/health`.
 
-```cmd
-git init -b main
-git add .
-git status
-git commit -m "Build PulseWatch API monitoring platform"
-git remote add origin https://github.com/YOUR_USERNAME/pulsewatch.git
-git push -u origin main
-```
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker and hosting instructions.
 
-GitHub Actions is configured to run on push and pull requests. Confirm the workflow passes remotely. Add your actual dashboard screenshot and deployment URL to the README once verified. Do not commit virtual environments, database files or credentials. Reference: https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github
+## Continuous integration
 
-## Deploy
-
-See DEPLOYMENT.md for a local Docker test and a hosted deployment walkthrough. The package is source code, not a live deployment.
+The GitHub Actions workflow runs the Python test suite and JavaScript syntax validation on pushes and pull requests.
 
 ## Implementation details and limitations
 
@@ -163,9 +184,3 @@ See DEPLOYMENT.md for a local Docker test and a hosted deployment walkthrough. T
 - Up to 500 checks per monitor are retained. Uptime = successful retained checks / all retained checks × 100. Overall uptime is the mean across monitors with checks. Latency measures elapsed time until response headers (including DNS and connection); average latency includes only successful checks. The graph shows the latest 48 checks in chronological order, with failures marked red. It is indexed by check, not elapsed wall-clock time.
 - Single-process, single-instance design using SQLite. No missed-check replay or production-scale reliability guarantees. SMTP delivery can occasionally duplicate after a process interruption; a robust distributed system would need transactional claiming, leases and idempotent delivery.
 - Signup uses an operator-controlled invite key for production. Email verification gates email notifications, not sign-in. Password reset, MFA, account deletion, larger-scale workers, PostgreSQL and external queues are future improvements.
-
-## Resume bullets (after verifying your own implementation)
-
-- Developed a full-stack API monitoring platform using FastAPI and SQLite with asynchronous health checks, uptime metrics and response-time graphs.
-- Implemented multi-user authentication, account-scoped endpoint management and email verification with securely hashed credentials.
-- Designed a persistent outage/recovery notification queue with retry backoff, automated tests and Docker-based deployment configuration.
